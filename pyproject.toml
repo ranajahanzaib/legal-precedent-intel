@@ -23,6 +23,7 @@ dependencies = [
     "polars>=2.2.0",
     "pyarrow>=26.0.1",
     "duckdb>=2.0.1",
+    "packaging>=26.4",
 ]
 
 [project.scripts]

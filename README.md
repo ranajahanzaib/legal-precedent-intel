@@ -6,7 +6,9 @@
 
 ## Current implementation
 
-This repository currently provides a local web workbench, a FastAPI service, Eyecite-based extraction, an optional CourtListener citation lookup adapter, conservative treatment signal rules, per-occurrence citation review, and JSON export. Audit text is not stored by the service. See [limitations](docs/limitations.md) for the substantial system components that remain unimplemented. The requested Ninth Circuit corpus is **not ingested**; no counts or treatment statistics are claimed. The 2026-06-30 cluster object was metadata-verified at 2,457,231,057 bytes; its contents and schema remain unverified. See the [dataset manifest](datasets/manifests/2026-06-30-opinion-clusters.metadata.json).
+This repository provides the research workbench, FastAPI service, citation extraction and on-demand resolution, database-backed audit records, manually recorded review decisions, JSON/CSV/Markdown audit reports, a versioned treatment-signal classifier, core PostgreSQL models and Alembic migration, a Celery/Redis metadata job, and a resumable BZ2/CSV source pipeline. Whole brief text is hashed but not stored in persistent audits; only extracted citation text and local context windows are retained until their configured expiry. External lookup sends citation strings only.
+
+The requested Ninth Circuit corpus is **not ingested**; no counts or treatment statistics are claimed. The 2026-06-30 cluster object was metadata-verified at 2,457,231,057 bytes; its contents and schema remain unverified. Corpus download is opt-in and requires a positive byte budget. See the [dataset manifest](datasets/manifests/2026-06-30-opinion-clusters.metadata.json) and [limitations](docs/limitations.md).
 
 ## Run locally
 
@@ -15,7 +17,9 @@ Requirements: Node.js with pnpm, Python 3.12+, and uv.
 ```bash
 cp .env.example .env
 # Add a CourtListener token to .env for external lookup if your use is permitted.
+docker compose up -d db redis
 uv sync --group dev
+uv run alembic upgrade head
 uv run uvicorn services.api.main:app --reload --port 8000
 ```
 
@@ -28,7 +32,7 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Next selects the next free port if 3000 is already occupied. FastAPI docs are at [http://localhost:8000/docs](http://localhost:8000/docs). With external lookup disabled or unavailable, citation extraction remains available and the UI does not infer a case match.
 
-Docker Compose starts the same web and API services:
+Docker Compose starts the web, API, PostgreSQL, Redis, and Celery worker. Copy the environment file first:
 
 ```bash
 cp .env.example .env
@@ -57,12 +61,15 @@ No claim of legal validity, “good law,” benchmark accuracy, or expert-verifi
 flowchart TD
   Brief[Researcher input] --> UI[Next.js workbench]
   UI --> API[FastAPI]
-  API --> Parser[Eyecite citation extraction]
-  API --> CL[Optional CourtListener citation lookup]
-  API --> Rules[Conservative treatment rules]
-  Parser --> UI
+  API --> Parser[Eyecite extraction]
+  API --> CL[Optional CourtListener lookup]
+  API --> PG[(PostgreSQL)]
+  API --> Redis[(Redis queue)]
+  Redis --> Worker[Celery worker]
+  Worker --> CL
+  Worker --> PG
+  Parser --> PG
   CL --> UI
-  Rules --> UI
 ```
 
 See [architecture](docs/architecture.md), [deployment](docs/deployment.md), [API](docs/api.md), and [coverage](docs/data-coverage.md).
@@ -77,7 +84,7 @@ pnpm lint
 pnpm build
 ```
 
-Tests use compact constructed language examples and mocked/local API checks. There is no real-opinion gold dataset or evaluation score. No screenshot review across the requested viewport matrix is claimed yet.
+Tests use compact constructed language examples and mocked/local API checks. There is no real-opinion gold dataset or evaluation score. See [known limitations](docs/limitations.md) before using this for research.
 
 ## Attribution and license
 

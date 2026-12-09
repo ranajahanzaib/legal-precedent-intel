@@ -10,7 +10,9 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --group dev
       - run: uv run ruff check precedent services tests
+      - run: uv run pyright precedent services
       - run: uv run pytest
+      - run: DATABASE_URL=sqlite:////tmp/precedent-ci.sqlite uv run alembic upgrade head
       - run: uv build
   web:
     runs-on: ubuntu-latest
@@ -26,3 +28,14 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter @precedent/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 12 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cp .env.example .env && docker compose config -q
+      - run: docker build -f services/api/Dockerfile -t precedent-api .
+      - run: docker build -f apps/web/Dockerfile -t precedent-web .

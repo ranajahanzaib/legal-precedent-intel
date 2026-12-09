@@ -25,6 +25,7 @@ test('theme toggle and citation audit controls respond', async ({ page }) => {
 });
 
 test('provider failure is presented as an error, without inventing a resolution', async ({ page }) => {
+  await page.route('**/api/v1/audits', route => route.fulfill({ status: 503, body: '{}' }));
   await page.route('**/api/v1/citations/resolve', route => route.fulfill({ status: 503, body: '{}' }));
   await page.goto('/');
   await page.getByLabel('Citations or brief text').fill('556 U.S. 662');

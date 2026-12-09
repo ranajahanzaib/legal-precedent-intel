@@ -24,3 +24,15 @@ def test_distinguishing_requires_review():
     result = classify_passage("We distinguish Example v. State on these facts.")
     assert result["category"] == "distinguished"
     assert result["status"] == "limited_review"
+
+
+def test_dissenting_overruling_proposal_is_not_majority_treatment():
+    result = classify_passage("The dissent would overrule Example v. State.")
+    assert result["category"] == "requires_review"
+    assert result["status"] == "insufficient_evidence"
+
+
+def test_reported_overruling_requires_source_corroboration():
+    result = classify_passage("Example v. State was overruled by Later v. State.")
+    assert result["category"] == "reported_historical_treatment"
+    assert result["status"] == "requires_corroboration"

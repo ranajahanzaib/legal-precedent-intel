@@ -1,5 +1,6 @@
 {
   "name": "precedent-health-check",
+  "packageManager": "pnpm@12.3.4",
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @precedent/web dev",

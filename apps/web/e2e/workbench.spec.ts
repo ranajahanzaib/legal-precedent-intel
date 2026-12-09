@@ -4,6 +4,13 @@ import { expect, test } from '@playwright/test';
 
 mkdirSync(resolve(process.cwd(), '../../docs/screenshots'), { recursive: true });
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/audits', route => route.fulfill({
+    status: route.request().method() === 'GET' ? 200 : 503,
+    body: route.request().method() === 'GET' ? '[]' : '{}',
+  }));
+});
+
 test('workbench renders without horizontal overflow at target viewports', async ({ page }) => {
   for (const [width, height] of [[1440, 1000], [1920, 1080], [768, 1024], [390, 844]]) {
     await page.setViewportSize({ width, height });

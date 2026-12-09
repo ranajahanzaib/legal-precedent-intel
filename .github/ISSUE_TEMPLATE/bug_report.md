@@ -24,3 +24,5 @@ A clear and concise description of what you expected to happen.
 
 **Additional context**
 Add any other context or screenshots here.
+
+Do not include private brief text, personal information, API tokens, or credentials. Replace sensitive content with constructed text.

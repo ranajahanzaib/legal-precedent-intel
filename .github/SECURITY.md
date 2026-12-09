@@ -2,8 +2,6 @@
 
 ## Reporting a Vulnerability
 
-Please do not report security vulnerabilities through public GitHub issues.
+Please do not disclose vulnerability details in a public issue. Use GitHub's private [Security Advisories](https://github.com/ranajahanzaib/legal-precedent-intel/security/advisories/new) feature when it is available for this repository. Include the affected version, impact, and steps to reproduce without sharing private user data.
 
-Instead, report them via GitHub's private [Security Advisories](../../security/advisories/new) feature. Include as much detail as possible: a description of the issue, steps to reproduce, and potential impact.
-
-You can expect an acknowledgment within 48 hours and a resolution timeline once the issue is confirmed.
+If private reporting is unavailable, open a public issue asking for a private reporting channel and do not include technical details until one is provided. Response times depend on maintainer availability; no response-time or remediation guarantee is offered.

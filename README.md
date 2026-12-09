@@ -14,9 +14,10 @@ The requested Ninth Circuit corpus is **not ingested**; no counts or treatment s
 
 Requirements: Node.js with pnpm, Python 3.12+, and uv.
 
+Copy `.env.example` to `.env` before starting PostgreSQL and Redis. Generate a random hexadecimal password with `openssl rand -hex 32` and set it as `POSTGRES_PASSWORD`; `DATABASE_URL` uses that value automatically. Keep `.env` private. A CourtListener API token is optional for local citation extraction and needed only for upstream provider operations when required.
+
 ```bash
 cp .env.example .env
-# Add a CourtListener token to .env for external lookup if your use is permitted.
 docker compose up -d db redis
 uv sync --group dev
 uv run alembic upgrade head
@@ -32,16 +33,19 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000). Next selects the next free port if 3000 is already occupied. FastAPI docs are at [http://localhost:8000/docs](http://localhost:8000/docs). With external lookup disabled or unavailable, citation extraction remains available and the UI does not infer a case match.
 
-Docker Compose starts the web, API, PostgreSQL, Redis, and Celery worker. Copy the environment file first:
+Docker Compose starts the web app, API, PostgreSQL, Redis, Celery worker, and scheduler. Configure the environment file first:
 
 ```bash
 cp .env.example .env
-docker compose up --build
+# Set POSTGRES_PASSWORD in .env to a random hexadecimal value first.
+docker compose up --build --detach
 ```
 
-## Visual review
+Open [http://localhost:13010](http://localhost:13010). The API is at [http://localhost:18000](http://localhost:18000), with interactive documentation at [http://localhost:18000/docs](http://localhost:18000/docs).
 
-The desktop and narrow-screen layouts were captured and reviewed at 1440px, 1920px, 768px, and 390px. The smoke suite checks for horizontal overflow at each size and verifies the theme and provider-error states.
+## Screenshots
+
+Responsive workbench layouts are shown below at desktop, tablet, and mobile sizes. The Playwright smoke suite checks for horizontal overflow at these viewport sizes and verifies theme and provider-error behavior.
 
 | 1440px desktop | 768px tablet |
 | --- | --- |
@@ -69,10 +73,10 @@ flowchart TD
   Worker --> CL
   Worker --> PG
   Parser --> PG
-  CL --> UI
+  CL --> API
 ```
 
-See [architecture](docs/architecture.md), [deployment](docs/deployment.md), [API](docs/api.md), and [coverage](docs/data-coverage.md).
+See [architecture](docs/architecture.md), [deployment](docs/deployment.md), [API](docs/api.md), [coverage](docs/data-coverage.md), and [security](docs/security.md).
 
 ## Development and evaluation
 

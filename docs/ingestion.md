@@ -1,6 +1,6 @@
 # Ingestion
 
-The repository now has a bounded source-discovery, resumable bulk-download, BZ2/CSV streaming, court-directory import, and cluster-import path. It does not claim that a corpus is ingested: the official 2026-06-30 cluster file has not been downloaded in this environment and no opinion or treatment counts are reported as indexed.
+Ingestion supports bounded source discovery, resumable bulk download, BZ2/CSV streaming, court-directory import, and cluster import. The distribution does not include an ingested corpus; no opinion or treatment counts are reported as indexed.
 
 ## Source workflow
 
@@ -11,7 +11,7 @@ The repository now has a bounded source-discovery, resumable bulk-download, BZ2/
 
 The official cluster CSV schema does not contain a `court_id` field. It contains an `id` and `docket_id`; the importer resolves docket metadata through documented REST v4 docket detail requests and reads the court relationship there. It does not assume cluster IDs and opinion IDs are interchangeable. The imported official court directory is required before clusters can be committed. Each run obeys `API_REQUEST_BUDGET`; resolved docket relationships are persisted, so a later run skips already-resolved docket IDs and continues through the source. Use `--request-budget` only when the configured budget is insufficient and the provider's limits permit it.
 
-The importer uses streaming BZ2 decompression and bounded CSV chunks. A failed transaction leaves earlier committed batches intact; rerunning uses upstream IDs and updates existing records. Unknown schema fields are retained only as source metadata where mapped; required identity, docket, and date fields are validated before insertion. The actual 2026-06-30 CSV has not been downloaded or parsed here, so the importer has only been exercised against a compact fixture and remains subject to snapshot-specific schema validation.
+The importer uses streaming BZ2 decompression and bounded CSV chunks. A failed transaction leaves earlier committed batches intact; rerunning uses upstream IDs and updates existing records. Unknown schema fields are retained only as source metadata where mapped; required identity, docket, and date fields are validated before insertion. The 2026-06-30 CSV has not been downloaded or parsed. The importer has been exercised against a compact fixture and requires snapshot-specific schema validation before production use.
 
 The endpoint `POST /api/v1/ingestion/jobs` queues metadata discovery only. Large downloads remain a CLI action requiring an explicit flag and byte budget. The worker updates persistent job status, but currently does not run the bulk download/import stages on its own. Pause controls, failed-record quarantine and whole-snapshot atomic publication remain incomplete. Cluster import can resume by rerunning; it re-streams the compressed CSV from the beginning and uses persisted docket IDs to avoid repeating completed API lookups.
 

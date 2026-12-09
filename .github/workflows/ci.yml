@@ -36,6 +36,6 @@ jobs:
         with: { version: 12 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cp .env.example .env && docker compose config -q
+      - run: cp .env.example .env && POSTGRES_PASSWORD=0123456789abcdef0123456789abcdef docker compose config -q
       - run: docker build -f services/api/Dockerfile -t precedent-api .
       - run: docker build -f apps/web/Dockerfile -t precedent-web .

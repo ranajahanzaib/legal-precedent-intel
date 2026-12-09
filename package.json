@@ -1,5 +1,11 @@
 {
   "name": "precedent-health-check",
+  "version": "0.1.0",
+  "description": "Evidence-first legal citation auditing and precedent research",
+  "license": "MIT",
+  "repository": "github:ranajahanzaib/legal-precedent-intel",
+  "bugs": "https://github.com/ranajahanzaib/legal-precedent-intel/issues",
+  "homepage": "https://github.com/ranajahanzaib/legal-precedent-intel#readme",
   "packageManager": "pnpm@12.3.4",
   "private": true,
   "scripts": {

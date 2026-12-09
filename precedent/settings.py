@@ -27,7 +27,6 @@ class Settings(BaseSettings):
     enable_semantic_search: bool = False
     enable_external_citation_lookup: bool = True
     auth_mode: Literal["local"] = "local"
-    session_secret: SecretStr = SecretStr("")
     brief_retention_days: int | None = Field(default=30, ge=1)
     log_level: str = "INFO"
     max_input_characters: int = Field(default=64000, ge=1, le=64000)
@@ -38,11 +37,6 @@ class Settings(BaseSettings):
     def validate_date_range(self) -> "Settings":
         if self.default_end_date < self.default_start_date:
             raise ValueError("DEFAULT_END_DATE must be on or after DEFAULT_START_DATE")
-        if (
-            self.auth_mode == "session"
-            and self.session_secret.get_secret_value() == ""
-        ):
-            raise ValueError("Set SESSION_SECRET before enabling session authentication")
         return self
 
     @property

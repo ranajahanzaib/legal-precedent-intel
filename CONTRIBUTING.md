@@ -1,46 +1,55 @@
-## Contributing
+# Contributing
 
-We welcome contributions of all kinds to improve this project! Here's how you can get involved:
+Contributions that improve citation accuracy, evidence traceability, accessibility, security, or documentation are welcome. For legal-analysis changes, include the source passage, expected behavior, and limits of the proposed rule. Do not submit private briefs, credentials, or copyrighted source material without permission.
 
-1. **Fork the Repository**: Start by forking the repository to your GitHub account.
+## Development setup
 
-2. **Clone Your Fork**: Clone the forked repository to your local machine:
-
-   ```bash
-   git clone <repo_url>
-   cd repo_dir
-   ```
-
-3. **Create a Branch**: Create a new branch for your feature or bug fix:
+1. Fork and clone the repository:
 
    ```bash
-   git checkout -b feature-name
+   git clone https://github.com/ranajahanzaib/legal-precedent-intel.git
+   cd legal-precedent-intel
    ```
 
-4. **Make Changes**: Make your changes to the codebase. Be sure to follow existing code style and conventions.
+2. Copy `.env.example` to `.env`. Generate a random hexadecimal password with `openssl rand -hex 32` and set it as `POSTGRES_PASSWORD`; `DATABASE_URL` uses that value automatically. Set `COURTLISTENER_API_TOKEN` only when provider access is needed and permitted.
 
-5. **Commit Changes**: Commit your changes with a clear and descriptive message:
+3. Install dependencies and start the local services:
 
    ```bash
-   git commit -m "Add detailed description of the changes"
+   uv sync --group dev
+   pnpm install --frozen-lockfile
+   docker compose up -d db redis
+   uv run alembic upgrade head
    ```
 
-6. **Push Changes**: Push your changes to your fork:
+4. Start the API and web app in separate terminals:
 
    ```bash
-   git push origin feature-name
+   uv run uvicorn services.api.main:app --reload --port 8000
    ```
 
-7. **Submit a Pull Request**: Open a pull request from your branch to the main repository's branch. Include a detailed description of your changes and the problem they solve.
+   ```bash
+   pnpm dev
+   ```
 
-8. **Review and Feedback**: Participate in the review process. Make any requested changes, and your contribution will be merged!
+## Checks
 
-### Guidelines
+Run the relevant checks before opening a pull request:
 
-- Ensure your code follows the existing style and conventions.
-- Include tests for any new functionality or bug fixes.
-- Write clear, concise commit messages and pull request descriptions.
+```bash
+uv run ruff check precedent services tests
+uv run pyright precedent services
+uv run pytest
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test:e2e
+```
 
-### Issues
+Tests must use fixtures or mocked provider responses. Do not call CourtListener or download bulk data in CI. Keep test fixtures clearly identified; do not present constructed text as judicial authority.
 
-Feel free to report bugs or suggest enhancements by creating an issue. Be sure to include detailed information about the problem and, if possible, steps to reproduce it.
+## Pull requests
+
+Describe the user-visible change, implementation limits, and verification performed. Link related issues and note any migration or configuration changes. Pull requests that affect legal treatment should explain attribution, negation, scope, and abstention behavior.
+
+Report defects or request changes through the repository's GitHub issue tracker. Follow the [security policy](.github/SECURITY.md) for vulnerabilities and do not include sensitive material in public reports.

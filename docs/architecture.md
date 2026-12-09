@@ -1,6 +1,6 @@
 # Architecture
 
-The current local system is divided into presentation, API, transaction storage, provider, and task queue boundaries. PostgreSQL stores audit metadata, citation spans, manual review decisions, normalized court and opinion records, treatment events, ingestion jobs, and dataset manifests. Redis carries Celery jobs. The API performs brief parsing locally and sends only individual extracted citation strings to CourtListener. Bulk data processing is a separate CLI path; the worker currently handles metadata discovery and does not claim a corpus import is complete.
+The application separates the web interface, API, transactional storage, provider integration, and background processing. PostgreSQL stores audit metadata, citation spans, review decisions, normalized court and opinion records, treatment events, ingestion jobs, and dataset manifests. Redis carries Celery jobs. The API parses brief text locally and sends only extracted citation strings to CourtListener when external lookup is enabled. Bulk data processing runs through the CLI; the worker handles metadata-discovery jobs.
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
   CLI --> PG
 ```
 
-Precedent separates the browser, API, provider adapter, and deterministic rule module. The API receives one audit request, extracts reporter citations with Eyecite, resolves them through the CourtListener citation-lookup endpoint when enabled, and returns candidate clusters without guessing. No audit text or decision is persisted by the current local service.
+The API extracts reporter citations with Eyecite, resolves them through the CourtListener citation-lookup endpoint when enabled, and returns candidate clusters without guessing. When PostgreSQL is configured, saved audits retain citation text, bounded context windows, a source-text hash, and review decisions; the full source brief is not persisted.
 
 ```mermaid
 flowchart LR
@@ -28,4 +28,4 @@ flowchart LR
   A --> W
 ```
 
-The initial implementation is a local, stateless vertical slice. PostgreSQL, Redis, a worker queue, workspace isolation, and a published analytics snapshot are not wired into runtime. Do not read the aspirational architecture in `PLAN.md` as evidence that those components are operating.
+The installed stack includes PostgreSQL, Redis, a Celery worker, and a scheduler. The database schema includes workspace records, but authenticated multi-user isolation is not implemented. No analytical snapshot or judicial opinion corpus is bundled.

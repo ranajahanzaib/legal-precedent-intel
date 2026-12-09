@@ -1,64 +1,84 @@
-# Project Title
+# Precedent
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](./CONTRIBUTING.md)
+**Know the authority behind every argument.** Precedent is an evidence-first citation research workspace. It extracts reporter citations, attempts resolution through CourtListener, preserves ambiguous candidates for human review, and exports a review inventory.
 
-One-line description of what this project does and who it's for.
+> This platform identifies judicial treatment within available sources. Findings may be incomplete and require independent legal verification.
 
-## Features
+## Current implementation
 
-- Feature one
-- Feature two
-- Feature three
+This repository currently provides a local web workbench, a FastAPI service, Eyecite-based extraction, an optional CourtListener citation lookup adapter, conservative treatment signal rules, per-occurrence citation review, and JSON export. Audit text is not stored by the service. See [limitations](docs/limitations.md) for the substantial system components that remain unimplemented. The requested Ninth Circuit corpus is **not ingested**; no counts or treatment statistics are claimed. The 2026-06-30 cluster object was metadata-verified at 2,457,231,057 bytes; its contents and schema remain unverified. See the [dataset manifest](datasets/manifests/2026-06-30-opinion-clusters.metadata.json).
 
-## Getting Started
+## Run locally
 
-### Prerequisites
-
-List anything the user needs to have installed before they can use this project.
-
-### Installation
+Requirements: Node.js with pnpm, Python 3.12+, and uv.
 
 ```bash
-# Clone the repository
-git clone https://github.com/username/repo-name.git
-cd repo-name
-
-# Install dependencies
-# add your install command here
+cp .env.example .env
+# Add a CourtListener token to .env for external lookup if your use is permitted.
+uv sync --group dev
+uv run uvicorn services.api.main:app --reload --port 8000
 ```
 
-### Usage
+In a second terminal:
 
 ```bash
-# Add your run command here
+pnpm install
+pnpm dev
 ```
 
-## Contributing
+Open [http://localhost:3000](http://localhost:3000). Next selects the next free port if 3000 is already occupied. FastAPI docs are at [http://localhost:8000/docs](http://localhost:8000/docs). With external lookup disabled or unavailable, citation extraction remains available and the UI does not infer a case match.
 
-We'd love to accept your patches and contributions to this project. There are just a few guidelines you need to follow.
+Docker Compose starts the same web and API services:
 
-### [Code of Conduct](./CODE_OF_CONDUCT.md)
+```bash
+cp .env.example .env
+docker compose up --build
+```
 
-This project follows the [Contributor Covenant](https://www.contributor-covenant.org/) as its Code of Conduct, and we expect all project participants to adhere to it. Kindly read the [full guide](./CODE_OF_CONDUCT.md) to understand what actions will not be tolerated.
+## Visual review
 
-### [Contributing Guide](./CONTRIBUTING.md)
+The desktop and narrow-screen layouts were captured and reviewed at 1440px, 1920px, 768px, and 390px. The smoke suite checks for horizontal overflow at each size and verifies the theme and provider-error states.
 
-Read our [contributing guide](./CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes to the project.
+| 1440px desktop | 768px tablet |
+| --- | --- |
+| ![Precedent desktop workbench at 1440px](docs/screenshots/workbench-1440.png) | ![Precedent tablet workbench at 768px](docs/screenshots/workbench-768.png) |
 
-### Issues
+[390px mobile screenshot](docs/screenshots/workbench-390.png) · [1920px desktop screenshot](docs/screenshots/workbench-1920.png)
 
-Feel free to submit issues and enhancement requests. Use the template provided when creating an issue to ensure your request is clear and actionable.
+## Data and methodology
 
-See the open issues for a complete list of proposed features (and known issues).
+CourtListener is the primary upstream source. The application uses REST v4 citation lookup, never sends the provider credential to the browser, and represents multi-cluster results as ambiguous. No opinion text dump is downloaded. See [data sources](docs/data-sources.md), [citation resolution](docs/citation-resolution.md), and [treatment methodology](docs/treatment-methodology.md).
 
-## License & Custom Work
+No claim of legal validity, “good law,” benchmark accuracy, or expert-verified annotation is made. Lexical treatment rules are versioned signals requiring source and proposition review. A citation frequency or semantic similarity score is not used as legal authority.
 
-[![Hire me](https://img.shields.io/badge/Open%20to%20work-work%40withrana.com-brightgreen)](mailto:work@withrana.com) [![LinkedIn](https://img.shields.io/badge/LinkedIn-workwithrana-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/workwithrana)
-[![Upwork](https://img.shields.io/badge/Upwork-Hire%20Me-14A800?style=flat&logo=upwork&logoColor=white)](https://www.upwork.com/freelancers/~01bbcf6edb91a8df5f)
-[![Contra](https://img.shields.io/badge/Contra-Hire%20Me-000000?style=flat)](https://contra.com/ranajahanzaib/)
+## Architecture
 
-**License:** MIT, see [LICENSE](LICENSE). Free for personal, academic, and commercial use.
+```mermaid
+flowchart TD
+  Brief[Researcher input] --> UI[Next.js workbench]
+  UI --> API[FastAPI]
+  API --> Parser[Eyecite citation extraction]
+  API --> CL[Optional CourtListener citation lookup]
+  API --> Rules[Conservative treatment rules]
+  Parser --> UI
+  CL --> UI
+  Rules --> UI
+```
 
-**Author:** Rana Jahanzaib
+See [architecture](docs/architecture.md), [deployment](docs/deployment.md), [API](docs/api.md), and [coverage](docs/data-coverage.md).
 
-**Need this built for your stack?** Email me what you're working on: work@withrana.com
+## Development and evaluation
+
+```bash
+uv run pytest
+uv run ruff check precedent services tests
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+Tests use compact constructed language examples and mocked/local API checks. There is no real-opinion gold dataset or evaluation score. No screenshot review across the requested viewport matrix is claimed yet.
+
+## Attribution and license
+
+This independent project uses the CourtListener API when configured. It is not affiliated with or endorsed by CourtListener or Free Law Project. Provider terms, access limits, and applicable source-level rights must be reviewed for the intended deployment. See [LICENSE](LICENSE).

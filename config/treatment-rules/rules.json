@@ -1,0 +1,12 @@
+{
+  "version": "rules-2026-12-09.2",
+  "rules": [
+    {"label": "expressly_overruled", "pattern": "\\b(?:we\\s+)?overrule(?:d)?\\b", "status": "material_negative"},
+    {"label": "abrogated", "pattern": "\\babrogat(?:e|ed|es|ion)\\b", "status": "material_negative"},
+    {"label": "criticized", "pattern": "\\bcriticiz(?:e|ed|es)\\b", "status": "limited_review"},
+    {"label": "questioned", "pattern": "\\bquestion(?:ed|s)?\\b", "status": "limited_review"},
+    {"label": "declined_to_follow", "pattern": "\\bdecline\\s+to\\s+follow\\b", "status": "limited_review"},
+    {"label": "distinguished", "pattern": "\\bdistinguish(?:ed|able|es)?\\b", "status": "limited_review"},
+    {"label": "followed_or_applied", "pattern": "\\b(?:follow|apply|applied|reaffirm|reaffirmed)\\b", "status": "supportive_signal"}
+  ]
+}

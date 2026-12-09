@@ -83,3 +83,10 @@ __pycache__/
 htmlcov/
 
 PLAN.md
+
+# Local Python environment and browser automation outputs
+.venv/
+playwright-report/
+test-results/
+apps/web/playwright-report/
+apps/web/test-results/

@@ -1,0 +1,3 @@
+# Limitations
+
+This is a working citation extraction and on-demand resolution prototype, not the complete system described in `PLAN.md`. It does not yet have a relational database, resumable bulk ingestion, persisted workspaces, direct procedural history, treatment pair retrieval, proposition-level analysis, court hierarchy, semantic search, replacement authorities, interactive graph, watchlists, scheduled alerts, PDF/HTML/CSV report generation, role-based authentication, data deletion controls, evaluation dashboard, production security hardening, or the requested responsive visual verification. JSON export is a client-generated inventory, not an official report. No legal validity or “good law” conclusion is produced.

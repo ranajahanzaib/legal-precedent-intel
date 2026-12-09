@@ -1,0 +1,11 @@
+{
+  "name": "precedent-health-check",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @precedent/web dev",
+    "build": "pnpm --filter @precedent/web build",
+    "lint": "pnpm --filter @precedent/web lint",
+    "typecheck": "pnpm --filter @precedent/web typecheck",
+    "test:e2e": "pnpm --filter @precedent/web test:e2e"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "source": "CourtListener bulk data (Free Law Project)",
+  "source_url": "https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/opinion-clusters-2026-06-30.csv.bz2",
+  "snapshot_date": "2026-06-30",
+  "retrieved_at": "2026-12-09T09:05:38Z",
+  "verification_method": "HTTP HEAD and S3 ListObjectsV2 metadata; no object body downloaded",
+  "http_status": 200,
+  "content_length_bytes": 2457231057,
+  "last_modified": "2026-06-30T09:40:19Z",
+  "etag": "8caf78b5f9e5e977a45b43948439980b-293",
+  "accept_ranges": "bytes",
+  "sha256": null,
+  "records_scanned": null,
+  "records_imported": null,
+  "records_rejected": null,
+  "court_coverage": null,
+  "date_coverage": null,
+  "opinion_text_coverage": null,
+  "citation_edge_coverage": null,
+  "known_missing_data": [
+    "Object schema and CSV header not yet read or validated.",
+    "No SHA-256 computed; multipart ETag is not represented as SHA-256.",
+    "No records have been downloaded or ingested."
+  ],
+  "dataset_version": "2026-06-30-metadata-unfetched"
+}

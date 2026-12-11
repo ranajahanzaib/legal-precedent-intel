@@ -47,8 +47,8 @@ def main() -> None:
             json.dumps(
                 {
                     "api": "ready",
-                    "provider_token_configured": bool(settings.courtlistener_api_token),
-                    "storage": "transient local mode",
+                    "provider_token_configured": bool(settings.provider_token),
+                    "storage": "postgresql configured" if settings.database_url else "transient local mode",
                 },
                 indent=2,
             )
@@ -135,8 +135,13 @@ def main() -> None:
         print(json.dumps(result, indent=2))
         return
     text = Path(args.file).read_text(encoding="utf-8")
-    print(json.dumps({"extracted": extract_citations(text), "court": args.court}, indent=2))
+    extracted = extract_citations(text)
+    print(json.dumps({"extracted": extracted, "court": args.court}, indent=2))
+    citation_query = " ".join(dict.fromkeys(item["text"] for item in extracted))
+    if not citation_query:
+        print(json.dumps([], indent=2))
+        return
     try:
-        print(json.dumps(asyncio.run(lookup_citations(text)), indent=2))
+        print(json.dumps(asyncio.run(lookup_citations(citation_query)), indent=2))
     except CourtListenerError as exc:
         raise SystemExit(str(exc)) from exc

@@ -4,6 +4,8 @@
 
 > This platform identifies judicial treatment within available sources. Findings may be incomplete and require independent legal verification.
 
+![Precedent authority review workspace with extracted citation inventory](docs/screenshots/overview.png)
+
 ## Current implementation
 
 This repository provides the research workbench, FastAPI service, citation extraction and on-demand resolution, database-backed audit records, manually recorded review decisions, JSON/CSV/Markdown audit reports, a versioned treatment-signal classifier, core PostgreSQL models and Alembic migration, a Celery/Redis metadata job, and a resumable BZ2/CSV source pipeline. Whole brief text is hashed but not stored in persistent audits; only extracted citation text and local context windows are retained until their configured expiry. External lookup sends citation strings only.
@@ -45,13 +47,47 @@ Open [http://localhost:13010](http://localhost:13010). The API is at [http://loc
 
 ## Screenshots
 
-Responsive workbench layouts are shown below at desktop, tablet, and mobile sizes. The Playwright smoke suite checks for horizontal overflow at these viewport sizes and verifies theme and provider-error behavior.
+Populated citation inventory (dark and light themes), FastAPI interactive documentation, and responsive workbench layouts:
 
-| 1440px desktop | 768px tablet |
-| --- | --- |
+| Light theme (populated inventory)                                                      | FastAPI OpenAPI documentation                                                 |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Precedent light theme with citation inventory](docs/screenshots/workbench-light.png) | ![Precedent FastAPI interactive documentation](docs/screenshots/api-docs.png) |
+
+| 1440px desktop (empty state)                                                  | 768px tablet (empty state)                                                 |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | ![Precedent desktop workbench at 1440px](docs/screenshots/workbench-1440.png) | ![Precedent tablet workbench at 768px](docs/screenshots/workbench-768.png) |
 
 [390px mobile screenshot](docs/screenshots/workbench-390.png) · [1920px desktop screenshot](docs/screenshots/workbench-1920.png)
+
+## CLI and API usage
+
+Check local configuration with the `precedent` CLI:
+
+```bash
+uv run precedent doctor
+```
+
+```json
+{
+  "api": "ready",
+  "provider_token_configured": false,
+  "storage": "transient local mode"
+}
+```
+
+Extract citations from a brief excerpt via the API (with external lookup optional):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/citations/extract \
+  -H "Content-Type: application/json" \
+  -d '{"text": "See Ashcroft v. Iqbal, 556 U.S. 662, 678 (2009).", "jurisdiction": "ca9"}'
+```
+
+Run a CLI citation audit on a text file (only extracted citation strings are sent when external lookup is enabled):
+
+```bash
+uv run precedent audit --file brief.txt --court ca9
+```
 
 ## Data and methodology
 
@@ -90,6 +126,18 @@ pnpm build
 
 Tests use compact constructed language examples and mocked/local API checks. There is no real-opinion gold dataset or evaluation score. See [known limitations](docs/limitations.md) before using this for research.
 
-## Attribution and license
+## Attribution
 
-This independent project uses the CourtListener API when configured. It is not affiliated with or endorsed by CourtListener or Free Law Project. Provider terms, access limits, and applicable source-level rights must be reviewed for the intended deployment. See [LICENSE](LICENSE).
+This independent project uses the CourtListener API when configured. It is not affiliated with or endorsed by CourtListener or Free Law Project. Provider terms, access limits, and applicable source-level rights must be reviewed for the intended deployment.
+
+## License & Custom Work
+
+[![Hire me](https://img.shields.io/badge/Open%20to%20work-work%40withrana.com-brightgreen)](mailto:work@withrana.com) [![LinkedIn](https://img.shields.io/badge/LinkedIn-workwithrana-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/workwithrana)
+[![Upwork](https://img.shields.io/badge/Upwork-Hire%20Me-14A800?style=flat&logo=upwork&logoColor=white)](https://www.upwork.com/freelancers/~01bbcf6edb91a8df5f)
+[![Contra](https://img.shields.io/badge/Contra-Hire%20Me-000000?style=flat)](https://contra.com/ranajahanzaib/)
+
+**License:** MIT, see [LICENSE](LICENSE). Free for personal, academic, and commercial use.
+
+**Author:** Rana Jahanzaib
+
+**Need this built for your stack?** Email me what you're working on: work@withrana.com

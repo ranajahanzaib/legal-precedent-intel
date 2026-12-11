@@ -169,3 +169,19 @@ def test_empty_catalog_and_watchlists_report_only_persisted_records(monkeypatch,
     assert created.status_code == 201
     assert client.get("/api/v1/watchlists").json()[0]["name"] == "Section 1983 review"
     engine.dispose()
+
+
+def test_unavailable_database_returns_503_with_cors(monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    from precedent.settings import settings
+
+    monkeypatch.setattr(settings, "database_url", "sqlite:///nonexistent")
+
+    def broken_session_factory():
+        raise OperationalError("SELECT 1", {}, Exception("connection refused"))
+
+    monkeypatch.setattr("services.api.main._session_factory", broken_session_factory)
+    response = client.get("/api/v1/audits", headers={"Origin": "http://localhost:3000"})
+    assert response.status_code == 503
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:3000"

@@ -12,6 +12,7 @@ COPY precedent ./precedent
 COPY services ./services
 COPY migrations ./migrations
 COPY alembic.ini ./alembic.ini
+COPY README.md ./README.md
 RUN uv sync --no-dev --frozen
 USER 10001:10001
 EXPOSE 8000
